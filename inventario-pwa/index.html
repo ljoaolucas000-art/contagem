@@ -165,9 +165,10 @@ function novoEnd(a,f){
   ks.forEach(function(k){c.appendChild(el('label',{textContent:k}));g[k].forEach(function(ad){c.appendChild(el('button',{className:'s',textContent:/-\d+$/.test(ad)&&ad!==k?'Nível '+ad.split('-').pop():ad,onclick:function(){D.cur=ad;save();render()}}))})});
   a.appendChild(c)}}
 function baixar(n,b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Arquivo gerado')}
+function agrupa(){var g={},o=[];D.counts.forEach(function(x){var sh=x.addr.replace(/-\d+$/,''),lv=sh!==x.addr?x.addr.split('-').pop():'',k=norm(sh)+'|'+norm(x.code);if(!g[k]){g[k]={sh:sh,code:x.code,qty:0,lv:[],n:0};o.push(g[k])}var r=g[k];r.qty+=x.qty;r.n++;if(lv&&r.lv.indexOf(lv)<0)r.lv.push(lv)});return o.map(function(r){var it=find(r.code);return[r.sh,r.code,it?it.name:'',r.qty,r.lv.sort().join(', '),r.n]})}
 function expCont(){
  if(!D.counts.length)return toast('Nenhuma contagem para exportar');
- var rows=[['Endereço','Código','Nome','Quantidade','Data/hora']].concat(D.counts.map(function(x){var it=find(x.code);return[x.addr,x.code,it?it.name:'',x.qty,x.at]}));
+ var rows=[['Prateleira','Código','Nome','Quantidade','Níveis','Nº de pacotes']].concat(agrupa());
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Contagem');
  var data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  baixar('contagem.xlsx',new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
